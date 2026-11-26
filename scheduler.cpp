@@ -147,3 +147,71 @@ ScheduleResult run_round_robin(std::vector<Process> processes, int quantum) {
     finish_result(r);
     return r;
 }
+
+
+// ---------------- KESMELI (PREEMPTIVE) ALGORITMALAR ----------------
+
+// Gantt'a parca ekler. Ayni process arka arkaya devam ediyorsa parcalari birlestirir.
+static void add_gantt(ScheduleResult& r, int pid, int start, int end) {
+    if (!r.gantt.empty() && r.gantt.back().pid == pid && r.gantt.back().end == start)
+        r.gantt.back().end = end;
+    else
+        r.gantt.push_back({pid, start, end});
+}
+
+// SRTF ve Preemptive Priority ayni mantik:
+// Her 1 birim zamanda "gelmis ve bitmemis" process'ler arasindan en iyisini sec.
+// Daha iyi biri gelirse calisan process KESILIR.
+// SRTF -> en az kalan sure (remaining_time), Priority -> en kucuk priority sayisi
+static ScheduleResult run_preemptive(std::vector<Process> processes, bool use_priority) {
+    ScheduleResult r;
+    int n = processes.size();
+    for (auto& p : processes) p.remaining_time = p.burst_time;
+
+    int time = 0, finished = 0;
+    while (finished < n) {
+        int best = -1;
+        for (int i = 0; i < n; i++) {
+            if (processes[i].remaining_time == 0 || processes[i].arrival_time > time) continue;
+            if (best == -1) { best = i; continue; }
+            int a = use_priority ? processes[i].priority : processes[i].remaining_time;
+            int b = use_priority ? processes[best].priority : processes[best].remaining_time;
+            // esitlikte once gelen kazanir (o da esitse kucuk id)
+            if (a < b || (a == b && (processes[i].arrival_time < processes[best].arrival_time ||
+                (processes[i].arrival_time == processes[best].arrival_time && processes[i].id < processes[best].id)))) best = i;
+        }
+
+        if (best == -1) {                 // kimse gelmedi, CPU bos: 1 birim IDLE
+            add_gantt(r, 0, time, time + 1);
+            time++;
+            continue;
+        }
+
+        Process& p = processes[best];
+        add_gantt(r, p.id, time, time + 1);   // 1 birim calistir
+        p.remaining_time--;
+        time++;
+
+        if (p.remaining_time == 0) {          // bitti
+            p.completion_time = time;
+            p.turnaround_time = p.completion_time - p.arrival_time;
+            p.waiting_time = p.turnaround_time - p.burst_time;
+            finished++;
+        }
+    }
+    r.processes = processes;
+    finish_result(r);
+    return r;
+}
+
+ScheduleResult run_srtf(std::vector<Process> processes) {
+    ScheduleResult r = run_preemptive(processes, false);
+    r.algorithm_name = "SJF Preemptive (SRTF)";
+    return r;
+}
+
+ScheduleResult run_priority_preemptive(std::vector<Process> processes) {
+    ScheduleResult r = run_preemptive(processes, true);
+    r.algorithm_name = "Priority Preemptive";
+    return r;
+}

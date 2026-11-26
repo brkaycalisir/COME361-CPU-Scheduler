@@ -1,6 +1,25 @@
 #include <iostream>
+#include <iomanip>
+#include <string>
+#include <algorithm>
 #include <vector>
 #include "scheduler.hpp"
+// Gantt chart'i terminalde cubuk olarak cizer. Ornek: | P1 | P2 | IDLE |
+void print_gantt_bar(const std::vector<GanttEntry>& gantt) {
+    if (gantt.empty()) return;
+    std::cout << "\nGantt Chart:\n";
+    std::string bar = "|", times = std::to_string(gantt.front().start);
+    for (const auto& g : gantt) {
+        std::string label = (g.pid == 0 ? std::string("IDLE") : "P" + std::to_string(g.pid));
+        int width = std::max((int)label.size() + 2, (g.end - g.start) * 2);
+        int left = (width - (int)label.size()) / 2;
+        bar += std::string(left, ' ') + label + std::string(width - left - label.size(), ' ') + "|";
+        std::string end = std::to_string(g.end);
+        int pad = width + 1 - (int)end.size();
+        times += std::string(pad > 0 ? pad : 1, ' ') + end;
+    }
+    std::cout << bar << "\n" << times << "\n";
+}
 void print_result(const ScheduleResult& r) { // Prints the detailed performance report for a single scheduling algorithm
     std::cout << "\n=== " << r.algorithm_name << " ===\n"; // Print the header with the algorithm name
     for (const auto& g : r.gantt) // Print the Gantt chart timeline (shows execution blocks, handles IDLE time if PID is 0)
@@ -10,6 +29,7 @@ void print_result(const ScheduleResult& r) { // Prints the detailed performance 
         std::cout << " P" << p.id << " |   " << p.waiting_time << "     |    " << p.turnaround_time << "\n";
     std::cout << "Average Waiting Time    : " << r.avg_waiting_time << "\n"; // Print overall summary averages for the algorithm
     std::cout << "Average Turnaround Time : " << r.avg_turnaround_time << "\n";
+    print_gantt_bar(r.gantt);
 }
 void print_comparison(const std::vector<ScheduleResult>& results) { // Prints a concise summary comparing all selected scheduling algorithms side-by-side
   std::cout << "\n==============================================================\n";
@@ -52,16 +72,18 @@ int read_quantum() { int q = 0; std::cout << "Quantum: "; while (!(std::cin >> q
 int main() { //  Load the list of processes (e.g., from a file or user input)
     std::vector<Process> process_list = read_processes();
     int choice = 0; // Display the scheduling algorithm menu options to the user
-    std::cout << "\n1) FCFS\n2) SJF\n3) Round Robin\n4) Priority\n5) Hepsini karsilastir\nSecim: ";
+    std::cout << "\n1) FCFS\n2) SJF\n3) Round Robin\n4) Priority\n5) Hepsini karsilastir\n6) SJF Preemptive (SRTF)\n7) Priority Preemptive\nSecim: ";
     std::cin >> choice; // Handle user choice using conditional statements
     if (choice == 1) print_result(run_fcfs(process_list)); // Run First-Come, First-Served (FCFS) and print its result
     else if (choice == 2) print_result(run_sjf(process_list)); // Run Shortest Job First (SJF) and print its result
     else if (choice == 3) print_result(run_round_robin(process_list, read_quantum()));// Run Round Robin: prompts for quantum via read_quantum() and prints the result
     else if (choice == 4) print_result(run_priority(process_list)); // Run Priority scheduling and print its result
     else if (choice == 5) { // Run all algorithms at once for comparison
-        std::vector<ScheduleResult> results = { run_fcfs(process_list), run_sjf(process_list), run_round_robin(process_list, read_quantum()), run_priority(process_list) };
+        std::vector<ScheduleResult> results = { run_fcfs(process_list), run_sjf(process_list), run_round_robin(process_list, read_quantum()), run_priority(process_list), run_srtf(process_list), run_priority_preemptive(process_list) };
         for (const auto& r : results) print_result(r); // Print individual results for each algorithm
         print_comparison(results);
-    } else std::cout << "Gecersiz secim\n"; // Print the final side-by-side comparison summary table
+    } else if (choice == 6) print_result(run_srtf(process_list)); // SJF Preemptive (kesmeli)
+    else if (choice == 7) print_result(run_priority_preemptive(process_list)); // Priority Preemptive (kesmeli)
+    else std::cout << "Gecersiz secim\n"; // Print the final side-by-side comparison summary table
     return 0;
 }

@@ -37,5 +37,7 @@ ScheduleResult run_fcfs(std::vector<Process> processes);
 ScheduleResult run_sjf(std::vector<Process> processes);                  // non-preemptive
 ScheduleResult run_priority(std::vector<Process> processes);             // non-preemptive
 ScheduleResult run_round_robin(std::vector<Process> processes, int quantum);
+ScheduleResult run_srtf(std::vector<Process> processes);                 // SJF preemptive (kesmeli)
+ScheduleResult run_priority_preemptive(std::vector<Process> processes);  // Priority preemptive (kesmeli)
 
 #endif
