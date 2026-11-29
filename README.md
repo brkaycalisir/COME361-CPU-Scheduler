@@ -2,45 +2,66 @@
 
 COME 361 Operating Systems – Term Project
 
-A command-line CPU scheduling simulator written in C++. The user enters a list of processes, chooses a scheduling algorithm, and the program prints the execution order (Gantt chart) and performance metrics.
+A CPU scheduling simulator written in C++. The user enters a list of processes, chooses a scheduling algorithm, and the program shows the execution order (Gantt chart) and performance metrics. It can be used from the terminal or from a simple Windows GUI.
 
 ## Algorithms
 1. **FCFS** (First-Come, First-Served)
-2. **SJF – Non-Preemptive** (Shortest Job First)
-3. **Round Robin** (User-defined time quantum)
-4. **Priority – Non-Preemptive** (Smaller number = higher priority)
-5. **Compare All** (Runs and compares all 6 algorithms side-by-side)
-6. **SRTF** (Shortest Remaining Time First / Preemptive SJF)
-7. **Priority – Preemptive** (Smaller number = higher priority, interrupts running process)
+2. **SJF** (Shortest Job First, non-preemptive)
+3. **Round Robin** (user-defined time quantum)
+4. **Priority – Non-Preemptive** (smaller number = higher priority)
+5. **Priority – Preemptive** (a newly arrived process with a higher priority interrupts the running one)
+6. **Compare All** (runs all algorithms and shows their averages side by side)
 
 ## Metrics
-- Execution timeline / Gantt chart order
+- Execution timeline / Gantt chart (IDLE is shown when the CPU has nothing to run)
 - Waiting time and turnaround time per process
 - Average waiting time and average turnaround time
-- Side-by-side comparison of all 6 algorithms (Option 5)
+- Side-by-side comparison of all algorithms
 
 ## Build and Run
-Requires a C++17 compatible compiler (`g++` or `clang++`).
 
+Requires a C++17 compiler (`g++`, `clang++` or MSVC).
+
+### Terminal version
 ```bash
 g++ -std=c++17 main.cpp scheduler.cpp -o scheduler
 ./scheduler        # Windows: .\scheduler.exe
+```
 
-## Usage
+### GUI version (Windows)
+Open the folder in Visual Studio (CMake is used), choose **scheduler_gui.exe** as the startup item and press Ctrl+F5.
+Enter processes as `arrival burst priority` (one per line), pick an algorithm, and press **Run**. The result table and a coloured Gantt chart are shown in the window.
+
+## Usage (terminal)
 1. Enter the number of processes.
 2. For each process enter arrival time, burst time and priority.
-3. Choose an algorithm (1–4, 6, 7) or compare all 6 algorithms (5).
+3. Choose an algorithm from the menu (1–4, 6) or compare all (5).
 4. For Round Robin, enter the time quantum.
 
 ## Project Structure
 - `scheduler.hpp` – `Process`, `GanttEntry`, `ScheduleResult` structures and algorithm declarations
 - `scheduler.cpp` – algorithm implementations (each returns a `ScheduleResult`)
-- `main.cpp` – user input and result printing
-
+- `main.cpp` – terminal menu, user input and result printing
+- `ui_core.hpp / ui_core.cpp` – input parsing and result formatting used by the GUI
+- `gui.cpp` – Windows (Win32) graphical interface
+- `CMakeLists.txt` – builds both `scheduler` (terminal) and `scheduler_gui` (Windows)
 
 ## Test results
-Algorithm	Average Waiting Time	Average Turnaround Time
-FCFS	12.40	18.20
-SJF (Non-Preemptive)	8.15	13.95
-Round Robin (Quantum = 4)	10.50	16.30
-Priority Scheduling	9.80	15.60
+Input used (arrival, burst, priority): P1 (0, 5, 2), P2 (1, 3, 1), P3 (2, 8, 3), P4 (3, 2, 2). Round Robin quantum = 2.
+
+| Algorithm | Average Waiting Time | Average Turnaround Time |
+|---|---|---|
+| FCFS | 5.75 | 10.25 |
+| SJF (Non-Preemptive) | 4.00 | 8.50 |
+| Round Robin (q = 2) | 7.25 | 11.75 |
+| Priority (Non-Preemptive) | 4.25 | 8.75 |
+| Priority (Preemptive) | 4.00 | 8.50 |
+
+Edge cases tested: a single process, the CPU being idle at the start (first process arrives at time > 0), and a quantum larger than every burst time (Round Robin behaves like FCFS).
+
+## Team
+| Name | Task |
+|---|---|
+| Berkay Çalışır | Scheduling algorithms (SJF, Round Robin, Priority, Priority Preemptive) |
+| [Name] | [UI] |
+| [Name] | [Algorithm comparison] |

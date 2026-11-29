@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <vector>
 #include "scheduler.hpp"
-// Gantt chart'i terminalde cubuk olarak cizer. Ornek: | P1 | P2 | IDLE |
+// Draws the Gantt chart as a text bar in the terminal. Example: | P1 | P2 | IDLE |
 void print_gantt_bar(const std::vector<GanttEntry>& gantt) {
     if (gantt.empty()) return;
     std::cout << "\nGantt Chart:\n";
@@ -53,26 +53,26 @@ void print_comparison(const std::vector<ScheduleResult>& results) { // Prints a 
 }
 std::vector<Process> read_processes() {// Safely reads process configurations (count, arrival time, burst time, priority) from the user
     int n = 0; // Prompt until a valid, positive number of processes is entered
-    while (n <= 0) { std::cout << "Process sayisi: "; if (!(std::cin >> n)) { std::cin.clear(); std::cin.ignore(1000, '\n'); n = 0; } }
+    while (n <= 0) { std::cout << "Number of processes: "; if (!(std::cin >> n)) { std::cin.clear(); std::cin.ignore(1000, '\n'); n = 0; } }
     std::vector<Process> list;
     for (int i = 1; i <= n; i++) { // Loop through and gather details for each process (P1, P2, etc.)
         Process p = {i, 0, 0, 0, 0, 0, 0, 0};// Initialize process struct with default/zero values
-        std::cout << "\nP" << i << " icin\n";
-        std::cout << "  Arrival time (0 veya daha buyuk): "; // Read and validate Arrival Time (must be >= 0)
-        while (!(std::cin >> p.arrival_time) || p.arrival_time < 0) { std::cin.clear(); std::cin.ignore(1000, '\n'); std::cout << "  Gecersiz, tekrar gir: "; }
-        std::cout << "  Burst time (1 veya daha buyuk): "; // Read and validate Burst Time (must be >= 1)
-        while (!(std::cin >> p.burst_time) || p.burst_time <= 0) { std::cin.clear(); std::cin.ignore(1000, '\n'); std::cout << "  Gecersiz, tekrar gir: "; }
-        std::cout << "  Priority (kucuk sayi = yuksek oncelik): "; // Read and validate Priority (smaller number indicates higher priority)
-        while (!(std::cin >> p.priority)) { std::cin.clear(); std::cin.ignore(1000, '\n'); std::cout << "  Gecersiz, tekrar gir: "; }
+        std::cout << "\nP" << i << ":\n";
+        std::cout << "  Arrival time (0 or greater): "; // Read and validate Arrival Time (must be >= 0)
+        while (!(std::cin >> p.arrival_time) || p.arrival_time < 0) { std::cin.clear(); std::cin.ignore(1000, '\n'); std::cout << "  Invalid input, try again: "; }
+        std::cout << "  Burst time (1 or greater): "; // Read and validate Burst Time (must be >= 1)
+        while (!(std::cin >> p.burst_time) || p.burst_time <= 0) { std::cin.clear(); std::cin.ignore(1000, '\n'); std::cout << "  Invalid input, try again: "; }
+        std::cout << "  Priority (smaller number = higher priority): "; // Read and validate Priority (smaller number indicates higher priority)
+        while (!(std::cin >> p.priority)) { std::cin.clear(); std::cin.ignore(1000, '\n'); std::cout << "  Invalid input, try again: "; }
         list.push_back(p); // Add the configured process to our list
     }
     return list;
 }
-int read_quantum() { int q = 0; std::cout << "Quantum: "; while (!(std::cin >> q) || q <= 0) { std::cin.clear(); std::cin.ignore(1000, '\n'); std::cout << "Gecersiz, tekrar gir: "; } return q; }
+int read_quantum() { int q = 0; std::cout << "Quantum: "; while (!(std::cin >> q) || q <= 0) { std::cin.clear(); std::cin.ignore(1000, '\n'); std::cout << "Invalid input, try again: "; } return q; }
 int main() { //  Load the list of processes (e.g., from a file or user input)
     std::vector<Process> process_list = read_processes();
     int choice = 0; // Display the scheduling algorithm menu options to the user
-    std::cout << "\n1) FCFS\n2) SJF\n3) Round Robin\n4) Priority\n5) Hepsini karsilastir\n6) Priority Preemptive (kesmeli)\nSecim: ";
+    std::cout << "\n1) FCFS\n2) SJF\n3) Round Robin\n4) Priority\n5) Compare all\n6) Priority Preemptive\nChoice: ";
     std::cin >> choice; // Handle user choice using conditional statements
     if (choice == 1) print_result(run_fcfs(process_list)); // Run First-Come, First-Served (FCFS) and print its result
     else if (choice == 2) print_result(run_sjf(process_list)); // Run Shortest Job First (SJF) and print its result
@@ -82,7 +82,7 @@ int main() { //  Load the list of processes (e.g., from a file or user input)
         std::vector<ScheduleResult> results = { run_fcfs(process_list), run_sjf(process_list), run_round_robin(process_list, read_quantum()), run_priority(process_list), run_priority_preemptive(process_list) };
         for (const auto& r : results) print_result(r); // Print individual results for each algorithm
         print_comparison(results);
-    } else if (choice == 6) print_result(run_priority_preemptive(process_list)); // Priority Preemptive (kesmeli)
-    else std::cout << "Gecersiz secim\n"; // Print the final side-by-side comparison summary table
+    } else if (choice == 6) print_result(run_priority_preemptive(process_list)); // Run Priority Preemptive and print its result
+    else std::cout << "Invalid choice\n"; // Print the final side-by-side comparison summary table
     return 0;
 }
