@@ -72,18 +72,17 @@ int read_quantum() { int q = 0; std::cout << "Quantum: "; while (!(std::cin >> q
 int main() { //  Load the list of processes (e.g., from a file or user input)
     std::vector<Process> process_list = read_processes();
     int choice = 0; // Display the scheduling algorithm menu options to the user
-    std::cout << "\n1) FCFS\n2) SJF\n3) Round Robin\n4) Priority\n5) Hepsini karsilastir\n6) SJF Preemptive (SRTF)\n7) Priority Preemptive\nSecim: ";
+    std::cout << "\n1) FCFS\n2) SJF\n3) Round Robin\n4) Priority\n5) Hepsini karsilastir\n6) Priority Preemptive (kesmeli)\nSecim: ";
     std::cin >> choice; // Handle user choice using conditional statements
     if (choice == 1) print_result(run_fcfs(process_list)); // Run First-Come, First-Served (FCFS) and print its result
     else if (choice == 2) print_result(run_sjf(process_list)); // Run Shortest Job First (SJF) and print its result
     else if (choice == 3) print_result(run_round_robin(process_list, read_quantum()));// Run Round Robin: prompts for quantum via read_quantum() and prints the result
     else if (choice == 4) print_result(run_priority(process_list)); // Run Priority scheduling and print its result
     else if (choice == 5) { // Run all algorithms at once for comparison
-        std::vector<ScheduleResult> results = { run_fcfs(process_list), run_sjf(process_list), run_round_robin(process_list, read_quantum()), run_priority(process_list), run_srtf(process_list), run_priority_preemptive(process_list) };
+        std::vector<ScheduleResult> results = { run_fcfs(process_list), run_sjf(process_list), run_round_robin(process_list, read_quantum()), run_priority(process_list), run_priority_preemptive(process_list) };
         for (const auto& r : results) print_result(r); // Print individual results for each algorithm
         print_comparison(results);
-    } else if (choice == 6) print_result(run_srtf(process_list)); // SJF Preemptive (kesmeli)
-    else if (choice == 7) print_result(run_priority_preemptive(process_list)); // Priority Preemptive (kesmeli)
+    } else if (choice == 6) print_result(run_priority_preemptive(process_list)); // Priority Preemptive (kesmeli)
     else std::cout << "Gecersiz secim\n"; // Print the final side-by-side comparison summary table
     return 0;
 }

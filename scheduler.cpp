@@ -148,8 +148,7 @@ ScheduleResult run_round_robin(std::vector<Process> processes, int quantum) {
     return r;
 }
 
-
-// ---------------- KESMELI (PREEMPTIVE) ALGORITMALAR ----------------
+// ---------------- PRIORITY PREEMPTIVE (KESMELI) ----------------
 
 // Gantt'a parca ekler. Ayni process arka arkaya devam ediyorsa parcalari birlestirir.
 static void add_gantt(ScheduleResult& r, int pid, int start, int end) {
@@ -159,12 +158,11 @@ static void add_gantt(ScheduleResult& r, int pid, int start, int end) {
         r.gantt.push_back({pid, start, end});
 }
 
-// SRTF ve Preemptive Priority ayni mantik:
-// Her 1 birim zamanda "gelmis ve bitmemis" process'ler arasindan en iyisini sec.
-// Daha iyi biri gelirse calisan process KESILIR.
-// SRTF -> en az kalan sure (remaining_time), Priority -> en kucuk priority sayisi
-static ScheduleResult run_preemptive(std::vector<Process> processes, bool use_priority) {
+// Priority (kesmeli): her 1 birim zamanda gelmis ve bitmemis process'ler arasindan
+// en kucuk priority sayisina sahip olani sec. Daha oncelikli biri gelirse calisan KESILIR.
+ScheduleResult run_priority_preemptive(std::vector<Process> processes) {
     ScheduleResult r;
+    r.algorithm_name = "Priority Preemptive";
     int n = processes.size();
     for (auto& p : processes) p.remaining_time = p.burst_time;
 
@@ -174,8 +172,7 @@ static ScheduleResult run_preemptive(std::vector<Process> processes, bool use_pr
         for (int i = 0; i < n; i++) {
             if (processes[i].remaining_time == 0 || processes[i].arrival_time > time) continue;
             if (best == -1) { best = i; continue; }
-            int a = use_priority ? processes[i].priority : processes[i].remaining_time;
-            int b = use_priority ? processes[best].priority : processes[best].remaining_time;
+            int a = processes[i].priority, b = processes[best].priority;
             // esitlikte once gelen kazanir (o da esitse kucuk id)
             if (a < b || (a == b && (processes[i].arrival_time < processes[best].arrival_time ||
                 (processes[i].arrival_time == processes[best].arrival_time && processes[i].id < processes[best].id)))) best = i;
@@ -201,17 +198,5 @@ static ScheduleResult run_preemptive(std::vector<Process> processes, bool use_pr
     }
     r.processes = processes;
     finish_result(r);
-    return r;
-}
-
-ScheduleResult run_srtf(std::vector<Process> processes) {
-    ScheduleResult r = run_preemptive(processes, false);
-    r.algorithm_name = "SJF Preemptive (SRTF)";
-    return r;
-}
-
-ScheduleResult run_priority_preemptive(std::vector<Process> processes) {
-    ScheduleResult r = run_preemptive(processes, true);
-    r.algorithm_name = "Priority Preemptive";
     return r;
 }
