@@ -63,5 +63,5 @@ Edge cases tested: a single process, the CPU being idle at the start (first proc
 | Name | Task |
 |---|---|
 | Berkay Çalışır | Scheduling algorithms (SJF, Round Robin, Priority, Priority Preemptive) |
-| [Name] | [UI] |
+| Eren Onur | [UI] |
 | [Name] | [Algorithm comparison] |
