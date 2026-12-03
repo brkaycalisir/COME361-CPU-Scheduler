@@ -30,7 +30,7 @@ g++ -std=c++17 main.cpp scheduler.cpp -o scheduler
 
 ### GUI version (Windows)
 Open the folder in Visual Studio (CMake is used), choose **scheduler_gui.exe** as the startup item and press Ctrl+F5.
-Enter processes as `arrival burst priority` (one per line), pick an algorithm, and press **Run**. The result table and a coloured Gantt chart are shown in the window.
+Add processes with the **Arrival / Burst / Priority** boxes and the **Add** button; they appear in the process table (select a row and press **Remove selected** to delete it, or **Clear all**). Pick an algorithm, set the quantum if needed, and press **Run**. The result and a coloured Gantt chart are shown in the window.
 
 ## Usage (terminal)
 1. Enter the number of processes.
@@ -63,5 +63,5 @@ Edge cases tested: a single process, the CPU being idle at the start (first proc
 | Name | Task |
 |---|---|
 | Berkay Çalışır | Scheduling algorithms (SJF, Round Robin, Priority, Priority Preemptive) |
-| Eren Onur | [UI] |
+| [Name] | [UI] |
 | [Name] | [Algorithm comparison] |
